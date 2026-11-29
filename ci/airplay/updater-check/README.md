@@ -24,7 +24,8 @@ profile reporting are asserted on the actual Sparkle instance. The fixture start
 at build 1 so the current public AirPlay feed supplies a newer real appcast item.
 The original prepared app is checked for unchanged executable and Info.plist hashes.
 
-Local Intel macOS validation, after bundle collection and before release signing (in an isolated test environment; no remote runner):
+Invocation on the existing Intel build runner, after bundle collection and before
+release signing:
 
     xcrun python3 ci/airplay/updater-check/run-updater-check.py \
       --bundle "$AIRPLAY_CI_BUILD_DIR/bundle.noindex/AirPlay.app" \
