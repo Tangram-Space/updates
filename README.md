@@ -1,6 +1,6 @@
 # Tangram Updates
 
-> **Orden vigente 29/11/2026:** conservar los workflows y todas las validaciones. Sólo ejecutar GitHub Actions con autorización expresa de Chevy para la revisión y gasto; por defecto la Mac local. Cambiar una solicitud Turner ya no dispara compilación o publicación automáticamente. Los procedimientos que siguen son recetas técnicas, no permisos. Ver [AGENTS.md](AGENTS.md), incluido el requisito de paridad de plantilla para la próxima versión Turner.
+> **Orden vigente 29/11/2026:** AirPlay y Turner se compilan y verifican localmente; el uso anterior de Actions fue una solución temporal por disponibilidad de hardware. GitHub mantiene código, releases y feeds. El único CI autorizado es Digital Momentum, fuera de este repositorio. Se preservan las recetas remotas como referencia, sin autorización de ejecución. Cambiar una solicitud Turner no debe disparar compilación ni publicación remotas. Ver [AGENTS.md](AGENTS.md). Las instrucciones históricas no prevalecen sobre esta orden.
 
 Repositorio público de fuentes y distribución [Tangram-Space/updates](https://github.com/Tangram-Space/updates), compartido por aplicación. AirPlay para macOS 11 o posterior en Intel tiene publicada la **1.3.3, build 7**, con su [paquete firmado y fuentes correspondientes](https://github.com/Tangram-Space/updates/releases/tag/airplay-v1.3.3-b7).
 
@@ -13,37 +13,31 @@ Esta versión añade la búsqueda automática opcional, inicialmente desactivada
 | [apps/airplay/source/](apps/airplay/source/) | Modificaciones de UxPlay, recursos, construcción, verificadores, manifiestos y licencias. La selección de dependencias se aísla de Homebrew para mantener coherentes las cabeceras y bibliotecas del SDK. |
 | [apps/airplay/source-snapshot.json](apps/airplay/source-snapshot.json) | Identidad y comprobación del snapshot, sin importar el historial privado de desarrollo. |
 | [ci/airplay/](ci/airplay/) | Dependencias fijadas, configuración pública, comprobación nativa del actualizador, firma y recolección acotada de artefactos. |
-| `.github/workflows/airplay-*.yml` | Cuatro workflows **manuales** de AirPlay: configuración pública, compilación firmada, comprobación anónima y prueba real de instalación con Sparkle. No publican Releases ni modifican el feed. |
+| `.github/workflows/airplay-*.yml` | Cuatro recetas remotas históricas conservadas, no autorizadas para ejecución habitual. No son requisito de compilación local ni del actualizador. |
 | [apps/airplay/channel.json](apps/airplay/channel.json) | Identidad de la release publicada, clave pública y estado comprobado del canal. |
 | [apps/turner/](apps/turner/) | Canal de Turner y solicitud de versión con el commit exacto del repositorio público de fuentes. |
-| [.github/workflows/turner-build.yml](.github/workflows/turner-build.yml) | Pruebas, compilación Intel y publicación de Turner; avanza sólo su propio feed cuando los archivos están completos. |
+| [.github/workflows/turner-build.yml](.github/workflows/turner-build.yml) | Receta histórica de compilación y publicación remota; no autorizada para ejecución habitual. Conservar sus comprobaciones de publicación al preparar una alternativa local. |
 | [feeds/turner/stable/release.json](feeds/turner/stable/release.json) | Puntero estable de Turner, idéntico al manifiesto de su release. |
 
 ## Preparar y publicar AirPlay
 
 ### Configuración inicial del canal, ya realizada
 
-AirPlay ya tiene una clave de firma y un canal estable. Las siguientes entradas se conservan entre versiones:
+AirPlay ya tiene una identidad de firma y un canal estable. La preparación local usa la configuración pública `apps/airplay/UpdateConfig.plist` (en el árbol local del builder, `updates/UpdateConfig.plist`) y la cuenta Sparkle `local.chevy.airplay` del Llavero. El estado efectivo de esa clave en el Mac debe comprobarse antes de firmar. No generar ni rotar la clave para migrar a compilación local. Las entradas de Actions anteriores se conservan como antecedente, no como dependencia ni autorización.
 
-| Entrada | Uso |
-| --- | --- |
-| Actions Secret `AIRPLAY_SPARKLE_PRIVATE_KEY` | Clave existente con la que se firman el paquete y el feed. |
-| Variable `AIRPLAY_UPDATE_CONFIG_PLIST` | Configuración pública del mismo feed y clave, derivada de ese Secret. |
-| Variable `AIRPLAY_PUBLIC_CI_ENABLED=true` | Habilita los workflows revisados de AirPlay en este repositorio público. |
-
-**Publicar una versión nueva no requiere preparar otra clave ni volver a configurar estas entradas.** [Preparar_Firma_AirPlay.command](ci/airplay/Preparar_Firma_AirPlay.command) y el workflow de configuración pública corresponden al alta inicial o a una recuperación revisada que preserve la misma identidad de firma. La clave privada no debe incluirse en el repositorio, el chat ni los artefactos. Los helpers de CI verifican la correspondencia con la configuración pública y no generan ni rotan claves; [su documentación](ci/airplay/README.md) explica el manejo temporal de la firma.
+**Publicar una versión nueva no requiere preparar otra clave.** La configuración inicial ya se realizó. `scripts/make-release.sh` delega en `scripts/update_release.py`, que exige que la clave local coincida con la pública existente y no exporta la clave privada. Si la identidad no está disponible o no coincide, detener la firma y reportar el bloqueo. No leer secretos de Actions ni aprovisionarlos de nuevo.
 
 ### Mantenimiento de cada versión
 
-1. **Publicar las fuentes revisadas** en `main`, con la versión, el build creciente y los manifiestos correspondientes. La construcción toma ese commit público en un runner Intel y no modifica la app instalada en ningún Mac personal.
+1. **Publicar las fuentes revisadas** en `main`, con la versión, el build creciente y los manifiestos correspondientes. La construcción toma ese commit público en un checkout local y se prepara sin instalar ni modificar la app existente.
 
-2. **Ejecutar el workflow de preparación firmada** (`airplay-build.yml`) con la configuración existente. Antes de compilar comprueba que el Secret coincide con la clave pública. Después verifica el bundle y AppKit, ejecuta la [comprobación nativa del actualizador](ci/airplay/updater-check/README.md), y firma y verifica el ZIP y el appcast con Sparkle 2.9.6. También valida la firma del feed anterior y que el build avance. El workflow no crea Releases ni cambia el feed.
+2. **Preparar y verificar localmente.** Usar `apps/airplay/source/scripts/build-install.sh --build-only` y los controles del bundle, recursos y AppKit. Ejecutar la [comprobación nativa del actualizador](ci/airplay/updater-check/README.md) con el bundle preparado y un directorio de evidencia aislado. Firmar mediante `apps/airplay/source/scripts/make-release.sh` con el archivo Sparkle 2.9.6 fijado, la configuración pública, el bundle, la URL exacta de descarga, un directorio nuevo y el appcast anterior. El script valida la identidad de la clave, el avance de build y las firmas del ZIP y del feed. No instala ni publica. Antes de preparar una nueva release, comprobar las dependencias y la compatibilidad del Mac con el builder Intel.
 
-3. **Revisar los informes y reunir las fuentes correspondientes.** El artefacto aprobado contiene `release/` con el ZIP final, `appcast.xml` y `release.json`. Conservar la identidad del commit, hashes, tamaños y resultados, y preparar las fuentes y licencias que corresponden exactamente a ese paquete.
+3. **Revisar los informes y reunir las fuentes correspondientes.** El directorio de release local contiene el ZIP final, `appcast.xml` y `release.json`. Conservar la identidad del commit, hashes, tamaños y resultados, y preparar las fuentes y licencias que corresponden exactamente a ese paquete.
 
 4. **Publicar los archivos finales.** Usar el tag `airplay-v<VERSION>-b<BUILD>`: primero el ZIP firmado y las fuentes correspondientes; después, los bytes exactos de `release/appcast.xml` en `feeds/airplay/stable/appcast.xml`. No editar el XML firmado ni sustituir el ZIP por el paquete previo a la firma.
 
-5. **Comprobar el canal publicado y conservar la evidencia.** Ejecutar los workflows de disponibilidad anónima y de instalación real con Sparkle contra ese paquete, feed y clave. Registrar los informes por versión y actualizar [channel.json](apps/airplay/channel.json) y la documentación con los resultados reales antes de dar la entrega por comprobada.
+5. **Comprobar el canal publicado y conservar la evidencia.** Ejecutar el verificador local de disponibilidad anónima contra el directorio de release firmado. Validar la actualización real en el Mac de destino con alcance controlado. El smoke aislado anterior usa un runner efímero: no trasladarlo al perfil personal sin revisar su aislamiento. Registrar los informes reales antes de actualizar [channel.json](apps/airplay/channel.json). No dar por ejecutada una prueba que sólo quedó documentada.
 
 La dirección estable del feed es:
 
@@ -66,18 +60,15 @@ https://raw.githubusercontent.com/Tangram-Space/updates/main/feeds/turner/stable
 
 Para preparar una versión, publicar primero el código y aumentar su revisión.
 Después actualizar [apps/turner/release.json](apps/turner/release.json) con el
-SHA completo del commit público, su versión y revisión. El workflow de Turner
-valida la solicitud, prueba y compila ese commit en un runner macOS Intel
-estándar, con permisos de sólo lectura durante la construcción. Un job
-separado publica el ZIP, su SHA-256 y `turner-update.json` en un tag
-`turner-vVERSION-rREVISION`. Sólo después de verificar los archivos completos
-publica los mismos bytes del manifiesto en el feed. Las releases existentes
-no se sobrescriben y las de Turner no cambian la selección global de latest.
+SHA completo del commit público, su versión y revisión. En el checkout local
+exacto ejecutar las pruebas de Rust y de release y el script existente
+[`scripts/build-compact-macos.command`](https://github.com/Chevosky/tuner-compact/blob/compact-intel/scripts/build-compact-macos.command), diseñado para Mac Intel. El script construye y verifica `Turner.app`, ZIP, SHA-256 y `turner-update.json` en una carpeta nueva bajo `compact-builds/`; no publica ni reemplaza la instalación. Conservar también la prueba del actualizador con el paquete real.
+
+La publicación es una operación separada y explícitamente autorizada. Debe comprobar solicitud, revisión, identidad y hash, publicar el ZIP, su SHA-256 y `turner-update.json` en `turner-vVERSION-rREVISION`, verificar que los assets estén completos y sólo entonces avanzar el feed con los mismos bytes del manifiesto, protegido contra cambios concurrentes. Las releases existentes no se sobrescriben y las de Turner no cambian la selección global de latest. La implementación del publicador local con esas garantías todavía debe cotejarse con la receta remota antes de usarla; no se autoriza un nuevo release ni se declara validada la ruta local completa por este cambio documental.
 
 El cliente consulta el feed de Turner y la release indicada por su tag exacto;
 rechaza otros identificadores de aplicación, canales y paquetes. El código
-de construcción y su plantilla de workflow están en el commit de fuentes
-fijado por la solicitud. [Detalles del canal y de la migración desde r3](apps/turner/README.md).
+de construcción está en el commit de fuentes fijado por la solicitud. La plantilla de workflow remota conserva evidencia y comprobaciones históricas, pero no es requisito para construir localmente. [Detalles del canal y de la migración desde r3](apps/turner/README.md).
 
 Turner conserva un actualizador propio con comprobaciones de identidad,
 integridad y compatibilidad. No usa las claves ni la configuración de Sparkle

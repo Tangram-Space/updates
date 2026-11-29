@@ -32,14 +32,12 @@ apunta a una release o archivo ausente produce un error visible.
    `channel: "stable"`, `source_repo: "Chevosky/tuner-compact"`, un
    `source_sha` completo de 40 caracteres hexadecimales en minúsculas,
    `version` y `revision`.
-3. El workflow central valida que el commit y la revisión coincidan, ejecuta
-   las pruebas y compila con el runner estándar `macos-15-intel`.
-4. Un publicador separado completa el ZIP, su `.sha256` y `turner-update.json`
-   antes de avanzar `feeds/turner/stable/release.json` con los mismos bytes.
+3. En el Mac Intel local, validar el checkout exacto y la revisión, ejecutar las pruebas de release y Rust, y construir con [`scripts/build-compact-macos.command`](https://github.com/Chevosky/tuner-compact/blob/compact-intel/scripts/build-compact-macos.command). El script genera y verifica el ZIP, su `.sha256` y `turner-update.json` sin publicar. Conservar la prueba del actualizador sobre el paquete real. Actions no es un requisito ni está autorizado para este proyecto.
+4. La publicación debe ser una operación local separada, expresamente autorizada, que verifique los assets completos y sus hashes antes de avanzar `feeds/turner/stable/release.json` con los mismos bytes. Falta cotejar el publicador local con todas las garantías del publicador histórico; no ejecutar éste ni dar por comprobada esa migración.
 
 Las releases existentes no se sustituyen y la publicación no cambia latest
-global. No se requieren PAT ni secretos nuevos. No se usan ni modifican
-las claves y configuración de AirPlay. El publicador protege el avance del
+global. No crear PAT ni secretos nuevos por esta migración. No se usan ni modifican
+las claves y configuración de AirPlay. Conservar la protección del avance del
 feed frente a cambios concurrentes del repositorio.
 
 ## Migración desde Tuner Compact r3

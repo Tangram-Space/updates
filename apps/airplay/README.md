@@ -32,15 +32,15 @@ Las claves y el feed de AirPlay son independientes de los demás productos de es
 - [source-snapshot.json](source-snapshot.json): identidad, procedencia y manifiesto de la revisión de fuentes.
 - [Instrucciones del proyecto](source/README.md): requisitos y construcción.
 - [Actualizaciones](source/docs/UPDATES.md): configuración, comportamiento y preparación/publicación.
-- [CI](../../ci/airplay/README.md): construcción y firma con la configuración existente.
+- [Receta remota histórica](../../ci/airplay/README.md): referencia de comprobaciones anteriores; no autorizada para uso habitual.
 
 Las fuentes correspondientes y sus dependencias se adjuntan a cada release. Los informes conservan hashes, versiones y procedencia, sin incluir la clave privada. El identificador `local.chevy.airplay` se mantiene para preservar preferencias e identidad.
 
 ### Publicar la próxima versión
 
-La configuración inicial del canal **ya está hecha**. Las nuevas versiones reutilizan el Actions Secret `AIRPLAY_SPARKLE_PRIVATE_KEY` y la variable pública `AIRPLAY_UPDATE_CONFIG_PLIST`; no requieren generar, exportar ni volver a cargar una clave. El workflow comprueba su correspondencia antes de compilar.
+La configuración inicial del canal **ya está hecha**. La ruta vigente es local: compilar sin instalar mediante `source/scripts/build-install.sh --build-only` y preparar la release mediante `source/scripts/make-release.sh`. Se exige que la cuenta de Llavero `local.chevy.airplay` tenga la misma clave que la configuración pública existente. No se ha comprobado el Llavero de la Mac durante esta revisión documental. No generar, exportar ni rotar claves, ni ejecutar Actions.
 
-El mantenimiento consiste en publicar las fuentes revisadas con un build creciente, ejecutar la preparación firmada, revisar los informes, publicar el ZIP final y sus fuentes, y actualizar el feed con sus bytes firmados exactos. Después se comprueban las descargas anónimas y la instalación con Sparkle, y se actualizan los informes y el estado del canal. El [procedimiento del repositorio](../../README.md#preparar-y-publicar-airplay) separa estos pasos del alta inicial.
+El mantenimiento consiste en publicar las fuentes revisadas con un build creciente, ejecutar la preparación firmada local, revisar los informes, y sólo con autorización de publicación subir el ZIP final y sus fuentes y actualizar el feed con sus bytes firmados exactos. Después se comprueban las descargas anónimas y la instalación con Sparkle en el Mac de destino, y se actualizan los informes y el estado del canal. El [procedimiento del repositorio](../../README.md#preparar-y-publicar-airplay) separa estos pasos del alta inicial.
 
 ## Licencias
 
