@@ -363,8 +363,16 @@ def publish(directory: Path, request_path: Path, gh: Any) -> dict[str, Any]:
     if context["relation"] == "current":
         if release is None:
             fail("Stable feed points to a Turner revision without its release.")
-        if gh.tag_commit(artifacts["tag"]) != context["main_sha"]:
-            fail("Existing Turner release belongs to another request commit.")
+        tag_sha = gh.tag_commit(artifacts["tag"])
+        tagged_request = gh.file_record(REQUEST_PATH, tag_sha)
+        if tagged_request is None:
+            fail("Existing Turner release has no pinned request at its tag.")
+        try:
+            tagged_request_value = json.loads(tagged_request[1])
+        except Exception as exc:
+            raise PublishError("Tagged Turner request is invalid.") from exc
+        if tagged_request_value != request:
+            fail("Existing Turner release belongs to another request.")
         verify_release(gh, release, artifacts["files"])
         return {"status": "already-current", "tag": artifacts["tag"],
                 "main_sha": context["main_sha"], "release_url": release.get("html_url")}
