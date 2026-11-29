@@ -1,4 +1,6 @@
-# Sparkle: prueba de actualización real A → B
+# Sparkle · receta histórica de prueba A → B
+
+> **Archivo histórico, no operativo (29/11/2026).** El workflow alojado se retiró por orden de dirección. No ejecutar estas instrucciones de runner, provisionar secretos, configurar variables de Actions ni reinstalar YAML. Mantener las comprobaciones existentes y utilizar la ruta local autorizada descrita en el README del proyecto; los helpers específicamente protegidos para el antiguo runner no se fuerzan en la cuenta personal. No se afirma su portabilidad o una nueva validación de firma. El texto siguiente conserva la receta histórica y su evidencia.
 
 Esta carpeta agrega una prueba manual aislada al repositorio público. No modifica
 las fuentes del receptor, no publica archivos y no recibe claves privadas.

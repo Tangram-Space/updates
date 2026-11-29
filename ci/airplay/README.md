@@ -1,4 +1,6 @@
-# AirPlay signing helpers for hosted Actions
+# AirPlay · helpers históricos de firma alojada
+
+> **Archivo histórico, no operativo (29/11/2026).** El workflow alojado se retiró por orden de dirección. No ejecutar estas instrucciones de runner, provisionar secretos, configurar variables de Actions ni reinstalar YAML. Mantener las comprobaciones existentes y utilizar la ruta local autorizada descrita en el README del proyecto; los helpers específicamente protegidos para el antiguo runner no se fuerzan en la cuenta personal. No se afirma su portabilidad o una nueva validación de firma. El texto siguiente conserva la receta histórica y su evidencia.
 
 These helpers prepare and verify release files. They do not create a signing
 key, install AirPlay, upload an asset, or publish an appcast. They deliberately

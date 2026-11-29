@@ -32,15 +32,12 @@ apunta a una release o archivo ausente produce un error visible.
    `channel: "stable"`, `source_repo: "Chevosky/tuner-compact"`, un
    `source_sha` completo de 40 caracteres hexadecimales en minúsculas,
    `version` y `revision`.
-3. El workflow central valida que el commit y la revisión coincidan, ejecuta
-   las pruebas y compila con el runner estándar `macos-15-intel`.
-4. Un publicador separado completa el ZIP, su `.sha256` y `turner-update.json`
-   antes de avanzar `feeds/turner/stable/release.json` con los mismos bytes.
+3. El archivo es sólo un registro de solicitud y no activa builds. Validar que el commit y la revisión coincidan, ejecutar las pruebas y compilar localmente en el Mac Intel autorizado, usando las herramientas del repositorio de fuentes.
+4. La publicación sólo almacena el ZIP, su `.sha256` y `turner-update.json` preparados y verificados localmente, con autorización de publicación. Verificar todos los archivos y el estado anterior del canal antes de avanzar `feeds/turner/stable/release.json` con los mismos bytes. No usar ningún workflow remoto.
 
 Las releases existentes no se sustituyen y la publicación no cambia latest
 global. No se requieren PAT ni secretos nuevos. No se usan ni modifican
-las claves y configuración de AirPlay. El publicador protege el avance del
-feed frente a cambios concurrentes del repositorio.
+las claves y configuración de AirPlay. La publicación local debe proteger el avance del feed frente a cambios concurrentes del repositorio. No presumir que un publicador sustituto ya fue probado.
 
 ## Migración desde Tuner Compact r3
 
