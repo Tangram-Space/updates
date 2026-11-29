@@ -13,10 +13,9 @@ Esta versión añade la búsqueda automática opcional, inicialmente desactivada
 | [apps/airplay/source/](apps/airplay/source/) | Modificaciones de UxPlay, recursos, construcción, verificadores, manifiestos y licencias. La selección de dependencias se aísla de Homebrew para mantener coherentes las cabeceras y bibliotecas del SDK. |
 | [apps/airplay/source-snapshot.json](apps/airplay/source-snapshot.json) | Identidad y comprobación del snapshot, sin importar el historial privado de desarrollo. |
 | [ci/airplay/](ci/airplay/) | Dependencias fijadas, configuración pública, comprobación nativa del actualizador, firma y recolección acotada de artefactos. |
-| `.github/workflows/airplay-*.yml` | Cuatro recetas remotas históricas conservadas, no autorizadas para ejecución habitual. No son requisito de compilación local ni del actualizador. |
+| [`docs/archive/actions-20261129/`](docs/archive/actions-20261129/) | Recetas remotas históricas de AirPlay y Turner preservadas como referencias inertes; no son workflows ejecutables ni requisito de compilación local. |
 | [apps/airplay/channel.json](apps/airplay/channel.json) | Identidad de la release publicada, clave pública y estado comprobado del canal. |
 | [apps/turner/](apps/turner/) | Canal de Turner y solicitud de versión con el commit exacto del repositorio público de fuentes. |
-| [.github/workflows/turner-build.yml](.github/workflows/turner-build.yml) | Receta histórica de compilación y publicación remota; no autorizada para ejecución habitual. Conservar sus comprobaciones de publicación al preparar una alternativa local. |
 | [feeds/turner/stable/release.json](feeds/turner/stable/release.json) | Puntero estable de Turner, idéntico al manifiesto de su release. |
 
 ## Preparar y publicar AirPlay
