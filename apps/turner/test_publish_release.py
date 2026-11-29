@@ -224,6 +224,20 @@ class TurnerPublisherTests(unittest.TestCase):
             self.assertEqual(result["status"], "already-current")
             self.assertEqual(gh.calls, [])
 
+    def test_current_release_remains_idempotent_after_main_advances(self):
+        with tempfile.TemporaryDirectory() as td:
+            request, _, artifacts, manifest = fixture(Path(td))
+            gh = FakeGh(REQUEST, manifest)
+            gh.feed_bytes = json.dumps(manifest, separators=(",", ":")).encode()
+            gh.install_complete_release(manifest, artifacts)
+            tag_sha = gh.initial_main
+            gh.main = "8" * 40
+            gh.initial_main = gh.main
+            gh.tags[manifest["tag"]] = tag_sha
+            result = publish(artifacts, request, gh)
+            self.assertEqual(result["status"], "already-current")
+            self.assertEqual(gh.calls, [])
+
     def test_main_race_fails_before_tag_or_release(self):
         with tempfile.TemporaryDirectory() as td:
             request, feed, artifacts, _ = fixture(Path(td))
