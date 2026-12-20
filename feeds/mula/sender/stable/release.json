@@ -1,13 +1,13 @@
 {
   "app_id": "mula",
   "arch": "arm64",
-  "asset": "Mula-sender-v0.4.0-r49-macos-arm64.app.zip",
+  "asset": "Mula-sender-v0.4.0-r50-macos-arm64.app.zip",
   "bundle_id": "space.tangram.mula.sender",
   "channel": "stable",
   "platform": "macos",
-  "revision": 49,
-  "sha256": "e23b810f509990824fb6827c762963e66f56479332392592ef5ddf619cd3a005",
-  "tag": "mula-sender-v0.4.0-r49",
-  "url": "https://github.com/Tangram-Space/updates/releases/download/mula-sender-v0.4.0-r49/Mula-sender-v0.4.0-r49-macos-arm64.app.zip",
+  "revision": 50,
+  "sha256": "8c448eae8e5b56a9af51bf5ac952321fde553117f64a1ffbf083a42d79da0af3",
+  "tag": "mula-sender-v0.4.0-r50",
+  "url": "https://github.com/Tangram-Space/updates/releases/download/mula-sender-v0.4.0-r50/Mula-sender-v0.4.0-r50-macos-arm64.app.zip",
   "version": "0.4.0"
 }

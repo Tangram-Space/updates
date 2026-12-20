@@ -1,13 +1,13 @@
 {
   "app_id": "mula",
   "arch": "x86_64",
-  "asset": "Mula-receiver-v0.4.0-r49-macos-x86_64.app.zip",
+  "asset": "Mula-receiver-v0.4.0-r50-macos-x86_64.app.zip",
   "bundle_id": "space.tangram.mula.receiver",
   "channel": "stable",
   "platform": "macos",
-  "revision": 49,
-  "sha256": "4a14e65d2678082737d05114c2e01d6dd165d6e2f8adbb08ce6e282b19b4b7fa",
-  "tag": "mula-receiver-v0.4.0-r49",
-  "url": "https://github.com/Tangram-Space/updates/releases/download/mula-receiver-v0.4.0-r49/Mula-receiver-v0.4.0-r49-macos-x86_64.app.zip",
+  "revision": 50,
+  "sha256": "dfeb16b9759bf7bcd72d69ba513c68f55820a65c5e99f64e37bc740460cbfd8c",
+  "tag": "mula-receiver-v0.4.0-r50",
+  "url": "https://github.com/Tangram-Space/updates/releases/download/mula-receiver-v0.4.0-r50/Mula-receiver-v0.4.0-r50-macos-x86_64.app.zip",
   "version": "0.4.0"
 }
